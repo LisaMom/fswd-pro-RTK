@@ -1,19 +1,15 @@
 
-import { configureStore } from '@reduxjs/toolkit'
-import { counterSlice } from './features/couter/counterSlice'
-import { cartSlice } from './features/cart/cartSlice'
+import { configureStore } from "@reduxjs/toolkit";
+import { ishopApi } from "./service/ishop";
 
-export const makeStore = () => {
-  return configureStore({
-    reducer: {
-        [counterSlice.reducerPath]: counterSlice.reducer,
-        [cartSlice.reducerPath]: cartSlice.reducer
-    }
-  })
-}
+export const store = configureStore({
+  reducer: {
+    [ishopApi.reducerPath]: ishopApi.reducer,
+  },
 
-// Infer the type of makeStore
-export type AppStore = ReturnType<typeof makeStore>
-// Infer the `RootState` and `AppDispatch` types from the store itself
-export type RootState = ReturnType<AppStore['getState']>
-export type AppDispatch = AppStore['dispatch']
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(ishopApi.middleware),
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
