@@ -1,36 +1,50 @@
+"use client";
 
-import { useGetAllProductsQuery } from '@/redux/service/ishop';
-import React from 'react'
+import type { Product } from "@/lib/ishop/product-type";
+import { useGetAllProductsQuery } from "@/redux/service/ishop";
 
-interface Product {
-    id: number;
-    name: string;
-    price: number;
-    image: string;
-}
-
-interface ProductsResponse {
-    products: Product[];
-}
 export default function ProductCardComponent() {
-    const {
-        data, 
-        isLoading,
-        isError,
-        error
-    } = useGetAllProductsQuery({limit: 5, skip: 1});
+  const { data, isLoading, isError, error } = useGetAllProductsQuery({
+    page: 0,
+    size: 12,
+  });
 
-    if(isLoading) return <div>Loading...</div>
-    if(isError) return <div>Error: {error.toString()}</div>
+  if (isLoading) return <div>Loading...</div>;
+  if (isError) {
+    return (
+      <div>
+        Error:{" "}
+        {"status" in error
+          ? `HTTP ${error.status}`
+          : (error.message ?? "Failed to load products")}
+      </div>
+    );
+  }
+
   return (
-    <div>
-        {data?.products.map(({ id, name, price, image }: Product) => (
-            <div key={id} className="border border-gray-200 rounded-xl p-4 bg-white">
-                <img src={image} alt={name} className="w-full h-48 object-cover" />
-                <h3 className="text-lg font-bold mt-2">{name}</h3>
-                <p className="text-gray-600">${price.toFixed(2)}</p>
+    /* Responsive Grid: 1 col on mobile, 2 on tablet, 3 on laptop, 4 on desktop */
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      {data?.content.map(({ uuid, name, priceOut, thumbnail }: Product) => (
+        <div
+          key={uuid}
+          className="border border-gray-200 rounded-xl p-4 bg-white flex flex-col"
+        >
+          {thumbnail ? (
+            <img
+              src={thumbnail}
+              alt={name}
+              className="w-full h-48 object-cover rounded-lg"
+            />
+          ) : (
+            <div className="w-full h-48 rounded-lg bg-gray-100 flex items-center justify-center text-sm text-gray-500">
+              No image
             </div>
-        ))}
+          )}
+
+          <h3 className="text-lg font-bold mt-2 truncate">{name}</h3>
+          <p className="text-gray-600">${priceOut.toFixed(2)}</p>
+        </div>
+      ))}
     </div>
-  )
+  );
 }

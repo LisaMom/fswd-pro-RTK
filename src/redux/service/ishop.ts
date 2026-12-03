@@ -1,61 +1,30 @@
-
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { Product, ProductResponse } from "@/types/product";
+import type {
+  GetAllProductsParams,
+  ProductsResponse,
+} from "@/lib/ishop/product-type";
 
 export const ishopApi = createApi({
   reducerPath: "ishopApi",
-
   baseQuery: fetchBaseQuery({
-    baseUrl: "https://ishop.cheat.casa/api/v1/",
+    baseUrl:
+      process.env.NEXT_PUBLIC_ISHOP_BASE_URL ??
+      "https://ishop.cheat.casa/api/v1",
   }),
-
+  tagTypes: ["Products"],
   endpoints: (builder) => ({
-    getProducts: builder.query<Product[], void>({
-      async queryFn(_arg, _api, _extraOptions, baseQuery) {
-        // Fetch the first page
-        const firstResult = await baseQuery("products");
-
-        if (firstResult.error) {
-          return { error: firstResult.error };
-        }
-
-        const firstPage = firstResult.data as ProductResponse;
-
-        // Fetch the remaining pages
-        const remainingResults = await Promise.all(
-          Array.from(
-            { length: firstPage.totalPages - 1 },
-            (_, index) =>
-              baseQuery({
-                url: "products",
-                params: {
-                  page: index + 1,
-                  size: firstPage.size,
-                },
-              })
-          )
-        );
-
-        // Handle errors from remaining requests
-        for (const result of remainingResults) {
-          if (result.error) {
-            return { error: result.error };
-          }
-        }
-
-        // Combine all products into one array
-        const products: Product[] = [
-          ...firstPage.content,
-          ...remainingResults.flatMap(
-            (result) =>
-              (result.data as ProductResponse).content
-          ),
-        ];
-
-        return { data: products };
+    getAllProducts: builder.query<ProductsResponse, GetAllProductsParams | void>({
+      query: (params) => {
+        const page = params?.page ?? 0;
+        const size = params?.size ?? 1000;
+        return {
+          url: "/products",
+          params: { page, size },
+        };
       },
+      providesTags: ["Products"],
     }),
   }),
 });
 
-export const { useGetProductsQuery } = ishopApi;
+export const { useGetAllProductsQuery } = ishopApi;
